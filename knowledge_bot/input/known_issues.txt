@@ -1,0 +1,12 @@
+Known Issues
+
+Issue:
+Using the OpenAI hosted API incurs ongoing usage costs.
+
+Resolution:
+For this demo, a local language model was selected instead of a hosted API.
+
+Notes:
+All code is structured so it can be updated to enterprise production usage through a single API configuration change.
+This allows the same logic to run against OpenAI, Azure, or other compliant endpoints if required.
+

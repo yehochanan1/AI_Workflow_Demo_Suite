@@ -1,0 +1,12 @@
+Decisions Log
+
+These decisions are mock entries for demo purposes.
+In a production system, this file would be populated from meetings, conversations, company policy updates, and operational discussions.
+
+Decision Date: December 21, 2025
+Decision:
+Work officially began on the set of LLM-based demos, including the Slack puller, text summarizer, and knowledge bot.
+
+Rationale:
+The demos were designed to show practical operational capability rather than abstract model performance.
+

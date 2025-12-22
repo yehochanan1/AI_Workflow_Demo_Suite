@@ -1,0 +1,14 @@
+Ownership
+
+This demo project was produced by John Brown.
+
+Background:
+Graduate of Economics from SUNY Albany.
+Long-time cryptocurrency researcher and developer.
+
+Personal Details:
+Height: 6 feet 2 inches
+Weight: 170 pounds
+
+These details are included intentionally to demonstrate that the knowledge bot can retrieve specific, non-public information only present in the provided documents.
+

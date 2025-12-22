@@ -1,0 +1,16 @@
+Project Overview
+
+This project demonstrates operational capacity using Large Language Models (LLMs), Python, and external APIs.
+
+The work is intentionally separated into three independent demos:
+1. Slack API Puller
+2. Text Summarizer
+3. Knowledge Bot
+
+Although separate, these components are designed so they can be pipelined together in production:
+Slack messages can be pulled via API, summarized into structured outputs, and then ingested into a knowledge base.
+
+The long-term vision is a continuously updating operations bot that can answer questions about the current project state, decisions, and known issues.
+
+The scope of this system is intentionally flexible and can be expanded or reduced as needed depending on operational requirements.
+

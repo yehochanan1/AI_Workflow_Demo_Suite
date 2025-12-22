@@ -1,0 +1,10 @@
+John: John has joined the channel
+John: Hi!
+John: This is to test pulling API data
+John: The Goal is to Pull these messages through the Slack API
+John: Get them into the Local LLM , which will summarize, and return a clean output
+John: But the main goal for this demo, is simply to pull the chat messages into a usable .txt file
+John: If these messages are in a .txt then we have succeeded
+John: has renamed the channel from "all-api-puller-demo" to "api-puller-demo"
+API puller: API puller has joined the channel
+John: Coffee

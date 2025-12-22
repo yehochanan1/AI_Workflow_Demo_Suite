@@ -1,0 +1,32 @@
+**Decisions:**
+- None stated in any section.
+
+**Issues:**
+- Declining public confidence in traditional institutions.
+- Need for more equitable and trustworthy systems.
+- Breakdown of societal trust due to centralized ownership of data and processes.
+- Apps (centralized) control IP, backend, decision‑making, and profit from user data → unequal power dynamics, potential abuse.
+- Unilateral censorship by apps based on vague policies; conflicts with neutrality, financial interests, external pressures, or users’ opinions.
+- Polarizing debates over content moderation in social media, finance, streaming, etc.
+- Users perceive intentional political viewpoint censorship on social media platforms.
+- Centralized control limits user influence over revenue distribution and development direction.
+- Questions about fair compensation for content creation and representation.
+- Trust concerns from apps storing sensitive personal data; single points of attack (e.g., Equifax breach).
+- “Free” model monetizes user data without revenue sharing.
+- Participants maintain separate records → reconciliation problems; potential falsification to delay agreements or misrepresent performance.
+- Wirecard scandal exposed €1.9 billion fraudulent accounting.
+- 2007‑2008 financial crisis highlighted poor shared understanding of systemic exposure to toxic MBS and derivatives.
+- FinTech apps impacted by Wirecard insolvency, causing cash access issues.
+- Users lack clear understanding of legal relationships due to dense terms of service.
+- Unexpected events reveal misaligned expectations (e.g., Robinhood halting GME trades, Greek banks limiting ATM withdrawals).
+- Retail investors questioned whether Robinhood favored Wall Street hedge funds during GameStop halt.
+- Users distrust social media algorithms; perceptions of political bias and undisclosed influences in news feeds.
+- Lack of enforcement and accountability in dispute resolution creates asymmetrical power dynamics between institutions and retail users.
+- In some developing countries, unreliable legal systems and bribery undermine effective dispute resolution.
+- Lack of accountability from governments and central banks leading to high inflation and economic inequality.
+- Weak enforcement of verbal and paper‑based promises by governments and institutions.
+- Inefficient multi‑step processes in international remittances causing high fees, long wait times, and lack of transparency.
+
+**Action Items:**
+- Review the walkthrough titled “How to Become a Smart Contract Developer” to learn how to start building on blockchain.
+- Explore career opportunities at industry‑leading organizations such as Chainlink Labs, which offer both technical and non‑technical roles.

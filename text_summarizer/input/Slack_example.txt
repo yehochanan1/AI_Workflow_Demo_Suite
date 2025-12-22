@@ -1,0 +1,37 @@
+# Slack Channel: #platform-team
+# Date: 2024-12-12
+
+[08:47] Alex: morning
+[08:48] Sam: hey
+[08:49] Maria: good morning everyone
+[08:52] Alex: quick sync today? lots going on
+[08:53] John: yeah, API was rough last night
+[08:54] Maria: I saw some alerts but wasn’t sure if it was prod or staging
+[08:56] John: prod 😬
+[08:57] Sam: was it the same rate limit issue?
+[08:58] John: yeah, same endpoint getting hammered
+[09:00] Alex: ok let’s focus — what’s blocking release?
+[09:01] John: caching not implemented yet
+[09:02] Sam: didn’t we talk about that last sprint?
+[09:03] John: we did but I deprioritized it for feature work
+[09:04] Maria: support has 3 open tickets about timeouts
+[09:05] Alex: we can’t ship like that
+[09:06] Sam: agreed
+[09:07] John: I can add redis caching today, but it’ll need testing
+[09:08] Maria: any risk?
+[09:09] John: moderate, but safer than current state
+[09:10] Alex: ok decision: delay release by one week
+[09:11] Sam: +1
+[09:12] Maria: makes sense
+[09:13] Alex: priorities?
+[09:14] John: caching, better logs, timeout handling
+[09:15] Maria: I’ll draft support messaging
+[09:16] Alex: I’ll update roadmap and notify stakeholders
+[09:18] Sam: unrelated — anyone tried the new cafe downstairs?
+[09:19] Maria: lol yes, overpriced
+[09:20] John: ☕ was fine but slow service
+[09:22] Alex: ok back to work 😄
+[09:23] Sam: btw infra costs went up last month
+[09:24] Alex: we’ll review next week
+[09:26] John: starting caching now
+[09:27] Maria: thanks
