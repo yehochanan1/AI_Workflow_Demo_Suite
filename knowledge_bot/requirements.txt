@@ -1,5 +1,2 @@
-requests
-sentence-transformers
-numpy
-python-dotenv
-
+# This demo uses the shared requirements at the repository root.
+-r ../requirements.txt

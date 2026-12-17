@@ -1,7 +1,7 @@
-certifi==2025.11.12
-charset-normalizer==3.4.4
-idna==3.11
-python-dotenv==1.2.1
-requests==2.32.5
-tqdm==4.67.1
-urllib3==2.6.2
+# Direct dependencies for the three demos.
+# sentence-transformers is imported only by the knowledge bot.
+requests>=2.32
+python-dotenv>=1.0
+numpy>=1.24
+slack_sdk>=3.27
+sentence-transformers>=3.0
