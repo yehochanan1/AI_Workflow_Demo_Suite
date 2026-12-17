@@ -1,91 +1,152 @@
+"""Summarize a long text file by chunking it, then merging the summaries."""
+
+from __future__ import annotations
+
+import re
 import sys
-import requests
 from pathlib import Path
-import textwrap
 
-# Directories
-INPUT_DIR = Path("input")
-OUTPUT_DIR = Path("output")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-# Local LLM API (Chat endpoint recommended)
-API_URL = "http://127.0.0.1:1234/v1/chat/completions"
-MODEL = "openai-oss-20b"
+from llm_client import LLMError
+from summarize import resolve_input_file, summarize_text
 
-SYSTEM_PROMPT = """You are a summarization engine.
+BASE_DIR = Path(__file__).resolve().parent
+INPUT_DIR = BASE_DIR / "input"
+OUTPUT_DIR = BASE_DIR / "output"
 
-Rules:
-- Summarize only what is present in the input.
-- Do not add facts.
-- Do not speculate.
-- Ignore casual chatter and jokes.
-- Preserve decisions, issues, and action items.
-
-Output format:
-
-Decisions:
-- ...
-
-Issues:
-- ...
-
-Action Items:
-- ...
-"""
-
-# Chunk size in characters (~500 tokens is safe for CPU inference)
+# Character budget for one model call. Paragraphs are kept intact when they fit.
 CHUNK_SIZE = 2000
 
-def summarize_text(text: str) -> str:
-    payload = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": text}
-        ],
-        "temperature": 0.2
-    }
 
-    response = requests.post(API_URL, json=payload)
-    response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"].strip()
+def _split_word(word: str, size: int) -> list[str]:
+    return [word[i : i + size] for i in range(0, len(word), size)]
 
-def chunk_text(text: str, size: int):
-    # Wrap text into fixed-size chunks
-    return textwrap.wrap(text, size)
 
-def main():
-    if len(sys.argv) != 2:
-        print("Usage: python summarize_long.py <filename.txt>")
-        sys.exit(1)
+def _split_long_paragraph(para: str, size: int) -> list[str]:
+    chunks: list[str] = []
+    current = ""
+    for word in para.split():
+        if not current:
+            if len(word) <= size:
+                current = word
+            else:
+                chunks.extend(_split_word(word, size))
+            continue
+        candidate = f"{current} {word}"
+        if len(candidate) <= size:
+            current = candidate
+            continue
+        chunks.append(current)
+        if len(word) <= size:
+            current = word
+        else:
+            chunks.extend(_split_word(word, size))
+            current = ""
+    if current:
+        chunks.append(current)
+    return chunks
 
-    input_file = INPUT_DIR / sys.argv[1]
 
-    if not input_file.exists():
-        print(f"Error: {input_file} does not exist")
-        sys.exit(1)
+def chunk_text(text: str, size: int = CHUNK_SIZE) -> list[str]:
+    """Split text into chunks of at most `size` characters.
 
-    OUTPUT_DIR.mkdir(exist_ok=True)
-    text = input_file.read_text(encoding="utf-8")
+    Breaks on paragraph boundaries first, then on words. Newlines inside a
+    paragraph are preserved when that paragraph fits in a chunk.
+    """
+    if size <= 0:
+        raise ValueError("chunk size must be positive")
 
-    # Chunk input
-    chunks = chunk_text(text, CHUNK_SIZE)
-    summaries = []
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not normalized:
+        return []
 
-    for i, chunk in enumerate(chunks, start=1):
-        print(f"Processing chunk {i}/{len(chunks)}...")
-        summary = summarize_text(chunk)
-        summaries.append(summary)
+    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", normalized) if part.strip()]
+    chunks: list[str] = []
+    current = ""
+    for para in paragraphs:
+        pieces = [para] if len(para) <= size else _split_long_paragraph(para, size)
+        for piece in pieces:
+            if not current:
+                current = piece
+                continue
+            candidate = f"{current}\n\n{piece}"
+            if len(candidate) <= size:
+                current = candidate
+            else:
+                chunks.append(current)
+                current = piece
+    if current:
+        chunks.append(current)
+    return chunks
 
-    # Optionally, summarize all chunk summaries for a final output
-    final_input = "\n\n".join(summaries)
+
+def summarize_document(text: str, chunk_size: int = CHUNK_SIZE) -> str:
+    """Summarize `text`, merging chunk summaries when there is more than one."""
+    chunks = chunk_text(text, chunk_size)
+    if not chunks:
+        raise ValueError("Input text is empty.")
+
+    partials = []
+    total = len(chunks)
+    for index, chunk in enumerate(chunks, start=1):
+        print(f"Processing chunk {index}/{total}...")
+        partials.append(summarize_text(chunk))
+    if total == 1:
+        return partials[0]
+
     print("Generating final combined summary...")
-    final_summary = summarize_text(final_input)
+    return summarize_text("\n\n".join(partials), max_tokens=None)
 
-    output_file = OUTPUT_DIR / f"{input_file.stem}_summary.txt"
-    output_file.write_text(final_summary, encoding="utf-8")
+
+def main(argv: list[str] | None = None, input_dir: Path | None = None, output_dir: Path | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    source_dir = INPUT_DIR if input_dir is None else Path(input_dir)
+    destination_dir = OUTPUT_DIR if output_dir is None else Path(output_dir)
+
+    if len(args) != 1:
+        print("Usage: python summarize_long.py <filename.txt>", file=sys.stderr)
+        return 1
+
+    try:
+        input_file = resolve_input_file(source_dir, args[0])
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if not input_file.is_file():
+        print(f"Error: {input_file} does not exist", file=sys.stderr)
+        return 1
+
+    try:
+        text = input_file.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        print(f"Error: {input_file.name} is not valid UTF-8.", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        summary = summarize_document(text)
+    except (LLMError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    output_file = destination_dir / f"{input_file.stem}_summary.txt"
+    body = summary if summary.endswith("\n") else summary + "\n"
+    try:
+        output_file.write_text(body, encoding="utf-8")
+    except OSError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     print(f"Final summary written to {output_file}")
+    return 0
+
 
 if __name__ == "__main__":
-    main()
-
+    sys.exit(main())
